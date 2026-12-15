@@ -1,3 +1,5 @@
+#include <Mouse.h>
+
 // setup mode boolean = 0; functionNumber = 0
 int modeBoolean = 0;
 int functionNumber = 0;
