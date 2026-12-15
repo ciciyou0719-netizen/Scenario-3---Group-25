@@ -19,21 +19,27 @@ void setup(){
 void moveMouse(){
   if (modeBoolean==0 && functionNumber==1){
     Serial.println("RIGHT");
-    // Mouse.move(10, 0, 0);
+    // Mouse.move(10, 0);
   } else if (modeBoolean==1 && functionNumber==1){
     Serial.println("UP");
-    // Mouse.move(0, -10, 0);
+    // Mouse.move(0, -10);
 } else if (modeBoolean==0 && functionNumber==2){
     Serial.println("LEFT");
-    // Mouse.move(-10, 0, 0);
+    // Mouse.move(-10, 0);
 } else if (modeBoolean==1 && functionNumber==2){
     Serial.println("DOWN");
-    // Mouse.move(0, 10, 0);
+    // Mouse.move(0, 10);
+} else if (functionNumber == 3 && modeSwitchBoolean==0){
+    modeBoolean = abs(modeBoolean-1);
+    modeSwitchBoolean = 1;
 } else if (functionNumber==4 && clickBoolean==0){
     Serial.println("CLICK");
     // Mouse.click();
     clickBoolean = 1;
-} 
+}
+  if (functionNumber != 3){
+    modeSwitchBoolean = 0 ;
+  }
   if (functionNumber!=4){
     clickBoolean = 0;
 }
@@ -76,14 +82,6 @@ void threshold(){
   }
   if (max > 0.4){
     functionNumber = index + 1;
-    if (functionNumber == 3 && modeSwitchBoolean==0){
-      functionNumber = 0;
-      modeBoolean = abs(modeBoolean-1);
-      modeSwitchBoolean = 1;
-    }
-    if (functionNumber != 3){
-      modeSwitchBoolean = 0 ;
-    }
   } else{
     functionNumber = 0;
   }
