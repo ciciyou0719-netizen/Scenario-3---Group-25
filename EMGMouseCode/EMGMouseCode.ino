@@ -3,9 +3,6 @@ int modeBoolean = 0;
 int functionNumber = 0;
 int clickBoolean = 0;
 int modeSwitchBoolean = 0;
-//const int sensorPins[4] = {A1, A2, A3, A4};
-//float rmsResults[4];
-
 const int sensorPins[4] = {A1, A2, A3, A4};
 float rmsResults[4];
 
@@ -22,16 +19,22 @@ void setup(){
 void moveMouse(){
   if (modeBoolean==0 && functionNumber==1){
     Serial.println("RIGHT");
+    // Mouse.move(10, 0, 0);
   } else if (modeBoolean==1 && functionNumber==1){
     Serial.println("UP");
+    // Mouse.move(0, -10, 0);
 } else if (modeBoolean==0 && functionNumber==2){
     Serial.println("LEFT");
+    // Mouse.move(-10, 0, 0);
 } else if (modeBoolean==1 && functionNumber==2){
     Serial.println("DOWN");
+    // Mouse.move(0, 10, 0);
 } else if (functionNumber==4 && clickBoolean==0){
     Serial.println("CLICK");
+    // Mouse.click();
     clickBoolean = 1;
-} else if (functionNumber!=4){
+} 
+  if (functionNumber!=4){
     clickBoolean = 0;
 }
 }
