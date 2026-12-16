@@ -62,7 +62,7 @@ void windowRMS(){
     sampleCount++;
   }
   for (int i = 0; i < 4; i++) {
-    rmsResults[i] = (float)sqrt(sumOfSquares[i] / sampleCount) * 5.0 / 1023.0;
+    rmsResults[i] = sqrt((float)sumOfSquares[i] / sampleCount) * 5.0 / 1023.0;
     //Serial.println(rmsResults[i]);
   }
 }
@@ -106,7 +106,7 @@ void threshold(){
 
 void loop(){
 // activate only if A0 is above 3V
-  float switchPin = analogRead(A0)*5/1023;
+  float switchPin = analogRead(A0) * 5.0 / 1023.0;
   Serial.println(switchPin);
   if (switchPin > 3.1){
     threshold();
