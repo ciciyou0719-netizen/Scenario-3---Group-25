@@ -5,8 +5,15 @@ int modeBoolean = 0;
 int functionNumber = 0;
 int clickBoolean = 0;
 int modeSwitchBoolean = 0;
-const int sensorPins[4] = {A0, A2, A3, A4};
+const int sensorPins[4] = {A5,A2,A3,A4};
 float rmsResults[4];
+float referenceMaxRMS[4] = {0.35, 0.20, 1.2, 0.70};
+float percentageRMS[4];
+unsigned long lastModeSwitch = 0;
+unsigned long lastClick = 0;
+
+const unsigned long modeCooldown = 1000;
+const unsigned long clickCooldown = 500;
 
 void setup(){
   Serial.begin(115200);
@@ -21,26 +28,31 @@ void setup(){
 void moveMouse(){
   if (modeBoolean==0 && functionNumber==1){
     Serial.println("RIGHT");
-    Mouse.move(10, 0);
+    Mouse.move(15, 0);
   } else if (modeBoolean==1 && functionNumber==1){
     Serial.println("UP");
-    Mouse.move(0, -10);
+    Mouse.move(0, -15);
 } else if (modeBoolean==0 && functionNumber==2){
     Serial.println("LEFT");
-    Mouse.move(-10, 0);
+    Mouse.move(-15, 0);
 } else if (modeBoolean==1 && functionNumber==2){
     Serial.println("DOWN");
-    Mouse.move(0, 10);
-} else if (functionNumber == 3 && modeSwitchBoolean==0){
-    modeBoolean = abs(modeBoolean-1);
+    Mouse.move(0, 15);
+} else if (functionNumber == 3 && modeSwitchBoolean==0 && millis() - lastModeSwitch >= modeCooldown){
+    Serial.println("MODE CHANGE");
+    modeBoolean = abs(modeBoolean - 1);
     modeSwitchBoolean = 1;
-} else if (functionNumber==4 && clickBoolean==0){
+    lastModeSwitch = millis();
+
+} else if (functionNumber==4 && clickBoolean==0 && millis() - lastClick >= clickCooldown){
     Serial.println("CLICK");
     Mouse.click();
     clickBoolean = 1;
+    lastClick = millis();
 }
   if (functionNumber != 3){
-    modeSwitchBoolean = 0 ;
+    modeSwitchBoolean = 0;
+    
   }
   if (functionNumber!=4){
     clickBoolean = 0;
@@ -53,7 +65,7 @@ void windowRMS(){
   unsigned long sampleCount = 0;
   unsigned long sumOfSquares[4] = {0, 0, 0, 0};
 
-  while (millis() - startTime < 200) {
+  while (millis() - startTime < 10) {
     for (int i = 0; i < 4; i++) {
       long EMGSig = analogRead(sensorPins[i]);
       //Serial.println(EMGSig);
@@ -63,7 +75,7 @@ void windowRMS(){
   }
   for (int i = 0; i < 4; i++) {
     rmsResults[i] = sqrt((float)sumOfSquares[i] / sampleCount) * 5.0 / 1023.0;
-    Serial.println(rmsResults[i]);
+    //Serial.println(rmsResults[i]);
   }
 }
 
@@ -73,36 +85,33 @@ void threshold(){
 // take readings consecutively (this would take 0.4ms)
 // check rms of each
   windowRMS();
-  float max = 0;
+  float highest = 0;
   int index = 0;
   for (int i = 0; i < 4; i++) {
-    if (rmsResults[i] > max) {
-      max = rmsResults[i];
-      //Serial.println(max);
+
+    percentageRMS[i] = rmsResults[i] / referenceMaxRMS[i];
+
+    if (percentageRMS[i] > highest) {
+      highest = percentageRMS[i];
+      //Serial.println(highest);
       index = i;
     }
   }
-  if (max > 0.25){
+  
+  for (int i = 0; i < 4; i++){
+  Serial.print(percentageRMS[i], 3);
+  Serial.print("\t");
+  }
+  Serial.println();
+
+  if (highest > 0.20){
     functionNumber = index + 1;
   } else{
     functionNumber = 0;
   }
+  //Serial.println(functionNumber);
   moveMouse();
 }
-
-// if any greater than 8V
-//    if greatest is A3
-//        functionNumber = 0
-//        modeBoolean = abs(modeBoolean-1)
-//    elif greatest is A1
-//        functionNumber = 1
-//    elif greatest is A2
-//        functionNumber = 2
-//    elif greatest is A4
-//        functionNumber = 4
-// else
-//    functionNumber = 0
-// moveMouse(modeBoolean, functionNumber)
 
 void loop(){
 // activate only if A0 is above 3V
